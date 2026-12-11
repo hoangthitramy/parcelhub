@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/hoangthitramy/parcelhub/actions/workflows/ci.yml/badge.svg)](https://github.com/hoangthitramy/parcelhub/actions/workflows/ci.yml)
 
+**Bản chạy thử:** https://parcelhub.onrender.com (vào trang đăng nhập, bấm một vai trò để dùng thử; gói miễn phí nên lần mở đầu có thể chờ khoảng một phút)
+
 Hệ thống quản lý chuyển phát cho một mạng lưới nhiều bưu cục, viết bằng Laravel. Một đơn hàng đi từ quầy nhận gửi, qua bưu tá lấy hàng, các trung tâm khai thác, xe tải liên tỉnh, rồi tới bưu tá phát. Mỗi khâu có màn hình riêng cho người phụ trách và đều cập nhật lên cùng một đơn.
 
 Đề tài xuất phát từ bài phân tích thiết kế hệ thống (sơ đồ use case bên dưới). Mình làm tiếp phần cài đặt để có một sản phẩm chạy được thật, kèm dữ liệu mẫu 14 ngày để thử mọi vai trò.

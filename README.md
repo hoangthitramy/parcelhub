@@ -24,6 +24,8 @@ Hệ thống quản lý chuyển phát cho một mạng lưới nhiều bưu c�
 
 ## Phân tích yêu cầu
 
+Bộ tài liệu phân tích nghiệp vụ đầy đủ (đặc tả use case, quy tắc nghiệp vụ, user story, từ điển dữ liệu, ma trận truy vết) nằm trong [`docs/ba`](docs/ba/README.md).
+
 <p align="center"><img src="docs/use-case.png" alt="Sơ đồ use case" width="680"></p>
 
 6 tác nhân, 16 use case. «Tạo bưu gửi» luôn kéo theo «Tính cước» và «Dự đoán hành trình» (include). «Phát không thành công» là nhánh mở rộng của «Phát bưu gửi» (extend).
@@ -122,7 +124,7 @@ Chạy test:
 php artisan test
 ```
 
-Có 40 test: bảng giá, tìm tuyến, trọn vòng đời một đơn Hà Nội → TP.HCM (kể cả chuyển hoàn), đối soát thu hộ, phân quyền giữa các vai trò, API và các màn hình chính. CI còn build image Docker và chạy thử container.
+Có 44 test: bảng giá, tìm tuyến, trọn vòng đời một đơn Hà Nội → TP.HCM (kể cả chuyển hoàn), đối soát thu hộ, chặn khóa nhân viên / ngưng bưu cục khi còn việc dở, phân quyền giữa các vai trò, API và các màn hình chính. CI còn build image Docker và chạy thử container.
 
 ## API
 

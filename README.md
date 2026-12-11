@@ -15,6 +15,7 @@ Hệ thống quản lý chuyển phát cho một mạng lưới nhiều bưu c�
 - **Khai thác tại bưu cục.** Hàng được nhóm theo điểm đến kế tiếp. Hệ thống chặn việc bỏ nhầm túi hoặc giao túi lên xe đi sai hướng.
 - **Chuyến xe và sự cố.** Tài xế báo sự cố kèm số phút trễ, giờ giao dự kiến của toàn bộ hàng trên xe được lùi theo.
 - **Phát hàng và chuyển hoàn.** Bưu tá xác nhận phát hoặc ghi lý do không phát được. Lần thứ 3 không thành công thì đơn tự đổi chiều về người gửi.
+- **Đối soát tiền thu hộ.** Bưu tá thu tiền khi phát, cuối ca nộp về bưu cục. Nhân viên bưu cục nhập số tiền đếm được, lệch một đồng so với sổ là không xác nhận được. Mỗi lần nộp có phiếu in kèm danh sách đơn.
 - **In phiếu gửi** khổ A6 có mã vạch Code 128 (tự sinh SVG, không dùng thư viện).
 - **Tổng quan cho quản lý:** sản lượng, doanh thu theo ngày, tỷ lệ đúng hẹn, lý do phát lỗi, sơ đồ mạng lưới.
 - **REST API** dùng token Sanctum cho tra cứu, báo giá và quản lý đơn.
@@ -29,8 +30,8 @@ Hệ thống quản lý chuyển phát cho một mạng lưới nhiều bưu c�
 |---|---|---|
 | Khách hàng | Tra cứu hành trình, tạo đơn, sửa / hủy đơn khi chưa lấy hàng | `ShipmentService`, `PublicController` |
 | Nhân viên tiếp nhận | Nhận gửi tại quầy | `ShipmentService::create()` |
-| Bưu tá | Thu gom, phát hàng, phát không thành công | `PostmanService` |
-| Nhân viên bưu cục | Nhập kho, chia chọn, đóng túi, bàn giao túi | `HubService` |
+| Bưu tá | Thu gom, phát hàng, phát không thành công, nộp tiền thu hộ | `PostmanService` |
+| Nhân viên bưu cục | Nhập kho, chia chọn, đóng túi, bàn giao túi, nhận tiền thu hộ | `HubService`, `CodService` |
 | Tài xế | Thực hiện chuyến xe, báo sự cố | `TripService` |
 | Quản trị viên | Mạng lưới, tài khoản, phân công, báo cáo | `Admin\*`, `AssignmentService`, `ReportService` |
 
@@ -63,6 +64,8 @@ Mọi bước chuyển trạng thái chạy trong transaction và khóa dòng (`
 
 **Bảng giá.** Khối lượng tính cước = max(khối lượng thực, D × R × C / 6000). Giá gồm 500 g đầu và mỗi 500 g tiếp theo, chia 3 vùng: nội tỉnh, nội miền, liên miền. Dịch vụ nhanh × 1,5. Thu hộ 1% (tối thiểu 10.000 đ). Bảo hiểm 0,5% khi khai giá từ 1 triệu. Làm tròn lên 500 đ.
 
+**Tiền thu hộ.** Khi phát thành công, đơn được đánh dấu `cod_collected_at` / `cod_collected_by`: tiền đang nằm trong tay bưu tá. `CodService::remit()` khóa các đơn bưu tá đang giữ, so tổng với số tiền nhân viên bưu cục đếm được, khớp thì lập phiếu `cod_remittances` và gắn các đơn vào phiếu. Hàng chuyển hoàn không thu tiền. Chỉ nhân viên cùng bưu cục (hoặc quản trị viên) mới nhận được tiền của bưu tá đó.
+
 **Dữ liệu mẫu.** `DemoActivitySeeder` không chèn thẳng vào bảng mà gọi lại chính các service nghiệp vụ, chạy theo ca 6 tiếng trong 14 ngày (dùng `Carbon::setTestNow`). Nhờ vậy lịch sử hành trình có giờ giấc hợp lý, có sự cố, có lần phát lỗi, và báo cáo ra số liệu thật. Ca cuối được để dở dang để mỗi tài khoản đăng nhập vào là có việc để bấm.
 
 ## Ảnh chụp
@@ -74,6 +77,7 @@ Mọi bước chuyển trạng thái chạy trong transaction và khóa dòng (`
 | **Khai thác tại trung tâm** ![](docs/screenshots/hub.png) | **Việc hôm nay của bưu tá** ![](docs/screenshots/postman.png) |
 | **Chuyến xe của tài xế** ![](docs/screenshots/driver-trip.png) | **Tra cứu hành trình** ![](docs/screenshots/tracking.png) |
 | **Phân công** ![](docs/screenshots/admin-assignments.png) | **Phiếu gửi có mã vạch** ![](docs/screenshots/label.png) |
+| **Đối soát thu hộ** ![](docs/screenshots/cod.png) | |
 
 ## Chạy thử
 
@@ -96,6 +100,7 @@ Mở http://localhost:8000/login và bấm vào một vai trò để vào nhanh 
 | Nhân viên tiếp nhận (Cầu Giấy) | tiepnhan@parcelhub.test |
 | Bưu tá (Cầu Giấy) | buuta@parcelhub.test |
 | Nhân viên bưu cục (TT Hà Nội) | buucuc@parcelhub.test |
+| Nhân viên bưu cục Cầu Giấy (nhận tiền thu hộ) | buucuc.cg@parcelhub.test |
 | Tài xế | taixe@parcelhub.test |
 | Quản trị viên | admin@parcelhub.test |
 
@@ -105,13 +110,17 @@ Hoặc dùng Docker (kèm MySQL 8.4):
 docker compose up --build
 ```
 
+### Triển khai lên Render
+
+Repo có sẵn `render.yaml`. Trên Render chọn **New → Blueprint**, trỏ tới repo này là xong: image Docker chạy SQLite, lần đầu khởi động tự tạo bảng và nạp dữ liệu mẫu. Gói miễn phí sẽ ngủ sau 15 phút không có truy cập, lần mở đầu tiên mất khoảng một phút.
+
 Chạy test:
 
 ```bash
 php artisan test
 ```
 
-Có 35 test: bảng giá, tìm tuyến, trọn vòng đời một đơn Hà Nội → TP.HCM (kể cả chuyển hoàn), phân quyền giữa các vai trò, API và các màn hình chính.
+Có 40 test: bảng giá, tìm tuyến, trọn vòng đời một đơn Hà Nội → TP.HCM (kể cả chuyển hoàn), đối soát thu hộ, phân quyền giữa các vai trò, API và các màn hình chính. CI còn build image Docker và chạy thử container.
 
 ## API
 
@@ -150,5 +159,5 @@ tests/Feature/      35 test
 ## Hướng phát triển
 
 - Gửi thông báo (email / Zalo) cho người nhận khi đơn bắt đầu đi phát.
-- Đối soát tiền thu hộ giữa bưu tá và bưu cục cuối ngày.
+- Chuyển tiền thu hộ cho người gửi theo kỳ (hiện mới đối soát giữa bưu tá và bưu cục).
 - Ứng dụng di động cho bưu tá, quét mã vạch bằng camera.

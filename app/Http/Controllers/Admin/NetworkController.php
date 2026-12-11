@@ -6,6 +6,8 @@ use App\Enums\Region;
 use App\Http\Controllers\Controller;
 use App\Models\NetworkLink;
 use App\Models\Office;
+use App\Services\PendingWork;
+use App\Support\DomainException;
 use App\Support\NetworkMap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,8 +46,11 @@ class NetworkController extends Controller
         return back()->with('success', 'Đã cập nhật bưu cục '.$office->name.'.');
     }
 
-    public function toggleOffice(Office $office): RedirectResponse
+    public function toggleOffice(Office $office, PendingWork $pending): RedirectResponse
     {
+        if ($office->is_active && ($reasons = $pending->atOffice($office)) !== []) {
+            throw new DomainException('Chưa thể tạm ngưng '.$office->name.': '.implode('; ', $reasons).'.');
+        }
         $office->update(['is_active' => ! $office->is_active]);
 
         return back()->with('success', ($office->is_active ? 'Đã mở lại ' : 'Đã tạm ngưng ').$office->name.'.');

@@ -6,6 +6,8 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Office;
 use App\Models\User;
+use App\Services\PendingWork;
+use App\Support\DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -34,9 +36,16 @@ class UserController extends Controller
         return back()->with('success', 'Đã tạo tài khoản '.$data['email'].'.');
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(Request $request, User $user, PendingWork $pending): RedirectResponse
     {
-        $user->update($this->validated($request, $user));
+        $data = $this->validated($request, $user);
+
+        // Đổi vai trò hoặc bưu cục giữa chừng sẽ làm việc đang giao bị treo.
+        if ($data['role'] !== $user->role->value || (int) ($data['office_id'] ?? 0) !== (int) $user->office_id) {
+            $this->ensureNothingPending($user, $pending, 'chuyển vai trò / bưu cục');
+        }
+
+        $user->update($data);
 
         return back()->with('success', 'Đã cập nhật tài khoản '.$user->email.'.');
     }
@@ -44,9 +53,20 @@ class UserController extends Controller
     public function toggle(Request $request, User $user): RedirectResponse
     {
         abort_if($user->is($request->user()), 422, 'Không thể khóa chính tài khoản đang đăng nhập.');
+        if ($user->is_active) {
+            $this->ensureNothingPending($user, app(PendingWork::class), 'khóa');
+        }
         $user->update(['is_active' => ! $user->is_active]);
 
         return back()->with('success', ($user->is_active ? 'Đã mở khóa ' : 'Đã khóa ').$user->email.'.');
+    }
+
+    private function ensureNothingPending(User $user, PendingWork $pending, string $action): void
+    {
+        $reasons = $pending->ofUser($user);
+        if ($reasons !== []) {
+            throw new DomainException("Chưa thể {$action} {$user->name}: ".implode('; ', $reasons).'. Hãy phân công lại hoặc hoàn tất trước.');
+        }
     }
 
     /** @return array<string, mixed> */

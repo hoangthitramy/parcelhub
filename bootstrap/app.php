@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => EnsureRole::class]);
         $middleware->redirectGuestsTo('/login');
+        // Chạy sau proxy HTTPS (Render, Nginx...) thì cần tin header X-Forwarded-* để sinh đúng link https.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

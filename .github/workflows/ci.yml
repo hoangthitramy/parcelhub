@@ -35,3 +35,20 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build image
         run: docker build -t parcelhub .
+
+      - name: Chạy thử container (SQLite + dữ liệu mẫu)
+        run: |
+          docker run -d --name app -p 8000:8000 \
+            -e APP_ENV=production -e APP_DEBUG=false -e DB_CONNECTION=sqlite -e SEED_DEMO=true parcelhub
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:8000/up > /dev/null && break
+            sleep 2
+          done
+          curl -fs http://localhost:8000/login | grep -q 'Vào nhanh'
+          curl -fs http://localhost:8000/ | grep -q 'bưu gửi đã xử lý'
+          curl -fs -X POST http://localhost:8000/api/quote -H 'Content-Type: application/json' -H 'Accept: application/json' \
+            -d '{"origin_office_id":4,"destination_office_id":10,"weight_grams":1200,"service":"standard"}' | grep -q '"total":40000'
+
+      - name: Log container khi lỗi
+        if: failure()
+        run: docker logs app

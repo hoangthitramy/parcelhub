@@ -2,9 +2,18 @@
 set -e
 
 [ -f .env ] || cp .env.example .env
-grep -q '^APP_KEY=base64' .env || php artisan key:generate --force
+if [ -z "$APP_KEY" ] && ! grep -q '^APP_KEY=base64' .env; then
+  php artisan key:generate --force
+fi
 
-# Chờ MySQL sẵn sàng rồi tạo bảng; lần đầu nạp dữ liệu mẫu.
+# SQLite: tạo file nếu chưa có (bản demo trên Render dùng cách này).
+if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
+  DB_FILE="${DB_DATABASE:-database/database.sqlite}"
+  mkdir -p "$(dirname "$DB_FILE")"
+  [ -f "$DB_FILE" ] || touch "$DB_FILE"
+fi
+
+# Chờ cơ sở dữ liệu sẵn sàng rồi tạo bảng; lần đầu nạp dữ liệu mẫu.
 until php artisan migrate --force 2>/dev/null; do
   echo "Đang chờ cơ sở dữ liệu..."
   sleep 2
@@ -15,6 +24,8 @@ if [ "$SEED_DEMO" = "true" ] && [ "$(php artisan tinker --execute='echo \App\Mod
 fi
 
 php artisan config:cache
+php artisan route:cache
 php artisan view:cache
 
-exec php artisan serve --host=0.0.0.0 --port=8000
+export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
+exec php artisan serve --host=0.0.0.0 --port="${PORT:-8000}"

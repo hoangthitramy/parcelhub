@@ -1,0 +1,23 @@
+# Cấu hình triển khai bản demo lên Render (gói miễn phí).
+# Dữ liệu dùng SQLite trong container: mỗi lần dịch vụ khởi động lại sẽ nạp lại dữ liệu mẫu mới.
+services:
+  - type: web
+    name: parcelhub
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_DEMO_LOGIN
+        value: "true"
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: SEED_DEMO
+        value: "true"
+      - key: LOG_CHANNEL
+        value: stderr

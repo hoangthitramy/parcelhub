@@ -85,6 +85,7 @@
             ['bike', 'orange', 'Bưu gửi đang đi phát', $live['delivering'], null],
             ['clipboard', 'amber', 'Đơn chờ phân công lấy hàng', $live['unassigned'], null],
             ['alert', 'red', 'Đơn quá hạn dự kiến', $live['late'], 'chưa giao, đã qua giờ hẹn'],
+            ['wallet', 'green', 'Thu hộ bưu tá chưa nộp', \App\Support\Money::vnd($live['cod_held']), null],
         ] as [$icon, $tone, $label, $value, $note])
             <div class="task-card" style="padding:14px 20px;align-items:center">
                 <span class="chip chip-sm chip-{{ $tone }}"><x-icon :name="$icon" :size="15" /></span>

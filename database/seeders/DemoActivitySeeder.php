@@ -13,6 +13,7 @@ use App\Models\Shipment;
 use App\Models\Trip;
 use App\Models\User;
 use App\Services\AssignmentService;
+use App\Services\CodService;
 use App\Services\HubService;
 use App\Services\PostmanService;
 use App\Services\ShipmentService;
@@ -59,6 +60,7 @@ class DemoActivitySeeder extends Seeder
         private readonly PostmanService $postmen,
         private readonly HubService $hub,
         private readonly TripService $trips,
+        private readonly CodService $cod,
     ) {}
 
     public function run(): void
@@ -92,6 +94,10 @@ class DemoActivitySeeder extends Seeder
                 }
             }
             $this->runShift();
+            // Cuối ca chiều bưu tá nộp tiền thu hộ; tối hôm qua bỏ qua để bưu tá demo còn tiền đang giữ.
+            if ($clock->hour === 14 && $clock->lt($now->subHours(30))) {
+                $this->remitCod($clock->setTime(19, 30));
+            }
             $clock = $clock->addHours(6);
         }
 
@@ -274,6 +280,17 @@ class DemoActivitySeeder extends Seeder
         } while ($to === $from);
 
         return [$from, $to];
+    }
+
+    private function remitCod(CarbonImmutable $at): void
+    {
+        $collectors = Shipment::codHeld()->distinct()->pluck('cod_collected_by');
+
+        foreach (User::whereKey($collectors)->get() as $i => $postman) {
+            $this->travel($at->addMinutes($i * 7 + mt_rand(0, 5)));
+            $amount = (int) Shipment::codHeld()->where('cod_collected_by', $postman->id)->sum('cod_amount');
+            $this->cod->remit($postman, $this->staffAt($postman->office_id), $amount);
+        }
     }
 
     private function postmanAt(int $officeId): User

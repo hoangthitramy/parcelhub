@@ -2,7 +2,7 @@
 @section('title', 'Việc hôm nay')
 
 @php
-    $codTotal = $deliveries->sum(fn ($t) => $t->shipment->cod_amount);
+    $codTotal = $deliveries->sum(fn ($t) => $t->shipment->codToCollect());
     $doneOk = $done->where('result', 'done')->count();
 @endphp
 
@@ -59,7 +59,7 @@
                     <div class="addr"><x-icon name="map-pin" :size="14" />{{ $s->receiver_address }}</div>
                     <div class="row small muted" style="margin-top:6px">
                         <a href="tel:{{ $s->receiver_phone }}"><x-icon name="phone" :size="13" /> {{ $s->receiver_phone }}</a>
-                        @if ($s->cod_amount)<span>· Thu hộ <strong style="color:var(--ink)">{{ \App\Support\Money::vnd($s->cod_amount) }}</strong></span>@endif
+                        @if ($s->codToCollect())<span>· Thu hộ <strong style="color:var(--ink)">{{ \App\Support\Money::vnd($s->codToCollect()) }}</strong></span>@endif
                     </div>
                     @if ($s->note)<div class="small" style="margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--amber-50);color:var(--amber)">{{ $s->note }}</div>@endif
                     <details style="margin-top:8px">
@@ -81,6 +81,25 @@
         @endforelse
     </div>
 </div>
+
+@if ($held->isNotEmpty())
+    <div class="card" style="margin-top:18px">
+        <div class="card-head">
+            <div class="title"><span class="chip chip-sm chip-green"><x-icon name="wallet" :size="15" /></span><div><h2>Tiền thu hộ đang giữ</h2><p>Cuối ca nộp cho nhân viên bưu cục, số tiền phải khớp với sổ.</p></div></div>
+            <strong style="font-size:18px">{{ \App\Support\Money::vnd($held->sum('cod_amount')) }}</strong>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Mã vận đơn</th><th>Người nhận</th><th>Thu lúc</th><th class="num">Số tiền</th></tr></thead>
+                <tbody>
+                    @foreach ($held as $s)
+                        <tr><td><a class="mono" href="{{ route('shipments.show', $s) }}">{{ $s->code }}</a></td><td>{{ $s->receiver_name }}</td><td class="muted">{{ $s->cod_collected_at->format('H:i d/m') }}</td><td class="num">{{ \App\Support\Money::vnd($s->cod_amount) }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endif
 
 @if ($done->isNotEmpty())
     <div class="card" style="margin-top:18px">

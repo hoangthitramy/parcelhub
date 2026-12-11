@@ -7,6 +7,7 @@ use App\Models\NetworkLink;
 use App\Models\Office;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -96,12 +97,16 @@ class DatabaseSeeder extends Seeder
             ['Phan Văn Tài', 'taixe2@parcelhub.test', Role::Driver, null],
         ];
 
-        foreach ($users as [$name, $email, $role, $officeCode]) {
-            User::factory()->create([
+        // Không dùng factory ở đây: image Docker cài --no-dev nên không có Faker.
+        $password = Hash::make('password');
+        foreach ($users as $i => [$name, $email, $role, $officeCode]) {
+            User::create([
                 'name' => $name,
                 'email' => $email,
+                'phone' => sprintf('09%08d', 12345678 + $i * 1111111),
                 'role' => $role,
                 'office_id' => $officeCode ? $office[$officeCode] : null,
+                'password' => $password,
             ]);
         }
     }

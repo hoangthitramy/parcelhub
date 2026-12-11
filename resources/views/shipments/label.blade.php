@@ -60,7 +60,7 @@
         <div>{{ $shipment->sender_address }}</div>
     </div>
     <div class="grid">
-        <div><b>Thu hộ</b><span class="cod">{{ number_format($shipment->cod_amount, 0, ',', '.') }} đ</span></div>
+        <div><b>Thu hộ</b><span class="cod">{{ number_format($shipment->codToCollect(), 0, ',', '.') }} đ</span></div>
         <div><b>Khối lượng</b>{{ number_format($shipment->chargeable_weight_grams, 0, ',', '.') }} g<br>{{ $shipment->content ?? 'Hàng hóa' }}</div>
     </div>
     <div class="foot">

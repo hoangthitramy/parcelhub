@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CodController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\HubController;
 use App\Http\Controllers\PostmanController;
@@ -58,6 +59,13 @@ Route::middleware('auth')->group(function () {
     });
 
     // Tài xế.
+    // Đối soát tiền thu hộ: nhân viên bưu cục và quản trị viên.
+    Route::middleware('role:hub_staff,admin')->prefix('cod')->name('cod.')->group(function () {
+        Route::get('/', [CodController::class, 'index'])->name('index');
+        Route::post('/postmen/{postman}', [CodController::class, 'remit'])->name('remit');
+        Route::get('/receipts/{remittance}', [CodController::class, 'receipt'])->name('receipt');
+    });
+
     Route::middleware('role:driver')->prefix('driver')->name('driver.')->group(function () {
         Route::get('/', [DriverController::class, 'index'])->name('index');
         Route::get('/trips/{trip}', [DriverController::class, 'show'])->name('trips.show');

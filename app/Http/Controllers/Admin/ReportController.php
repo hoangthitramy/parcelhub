@@ -7,6 +7,7 @@ use App\Enums\TripStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Shipment;
 use App\Models\Trip;
+use App\Services\CodService;
 use App\Services\ReportService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class ReportController extends Controller
                 'delivering' => Shipment::where('status', ShipmentStatus::OutForDelivery)->count(),
                 'unassigned' => Shipment::where('status', ShipmentStatus::Created)
                     ->whereDoesntHave('tasks', fn ($q) => $q->whereNull('completed_at'))->count(),
+                'cod_held' => app(CodService::class)->totalHeld(),
                 'late' => Shipment::whereNotIn('status', [ShipmentStatus::Delivered, ShipmentStatus::Returned, ShipmentStatus::Cancelled])
                     ->where('predicted_delivery_at', '<', now())->count(),
             ],

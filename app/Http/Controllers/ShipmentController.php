@@ -75,7 +75,7 @@ class ShipmentController extends Controller
     public function show(Request $request, Shipment $shipment): View
     {
         $this->authorizeView($request->user(), $shipment);
-        $shipment->load(['events.office', 'origin', 'destination', 'currentOffice', 'tasks.postman']);
+        $shipment->load(['events.office', 'origin', 'destination', 'currentOffice', 'tasks.postman', 'codRemittance']);
 
         return view('shipments.show', [
             'shipment' => $shipment,

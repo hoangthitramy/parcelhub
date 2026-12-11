@@ -16,6 +16,7 @@
         ],
         Role::HubStaff => [
             ['hub.index', 'Khai thác', 'warehouse'],
+            ['cod.index', 'Thu hộ', 'wallet'],
             ['shipments.index', 'Tra cứu bưu gửi', 'search'],
         ],
         Role::Driver => [
@@ -25,6 +26,7 @@
             ['admin.reports', 'Tổng quan', 'chart'],
             ['admin.assignments', 'Phân công', 'clipboard'],
             ['shipments.index', 'Bưu gửi', 'box'],
+            ['cod.index', 'Thu hộ', 'wallet'],
             ['admin.network', 'Mạng lưới', 'network'],
             ['admin.users', 'Tài khoản', 'users'],
         ],

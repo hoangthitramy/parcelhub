@@ -22,6 +22,7 @@ class Shipment extends Model
             'predicted_delivery_at' => 'datetime',
             'delivered_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'cod_collected_at' => 'datetime',
             'is_return' => 'boolean',
         ];
     }
@@ -64,6 +65,28 @@ class Shipment extends Model
     public function bags(): BelongsToMany
     {
         return $this->belongsToMany(Bag::class);
+    }
+
+    public function codCollector(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cod_collected_by');
+    }
+
+    public function codRemittance(): BelongsTo
+    {
+        return $this->belongsTo(CodRemittance::class);
+    }
+
+    /** Số tiền bưu tá phải thu khi phát. Hàng chuyển hoàn trả về người gửi nên không thu. */
+    public function codToCollect(): int
+    {
+        return $this->is_return ? 0 : (int) $this->cod_amount;
+    }
+
+    /** Tiền thu hộ bưu tá đã thu nhưng chưa nộp về bưu cục. */
+    public function scopeCodHeld($query)
+    {
+        return $query->whereNotNull('cod_collected_at')->whereNull('cod_remittance_id');
     }
 
     /** Có thể hủy / sửa khi hàng chưa rời tay người gửi. */

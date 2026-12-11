@@ -65,7 +65,21 @@
                 </table>
             </div>
             @if ($shipment->cod_amount)
-                <div class="card-foot row-between"><span class="muted">Thu hộ từ người nhận</span><strong>{{ \App\Support\Money::vnd($shipment->cod_amount) }}</strong></div>
+                <div class="card-foot">
+                    <div class="row-between"><span class="muted">Thu hộ từ người nhận</span><strong>{{ \App\Support\Money::vnd($shipment->cod_amount) }}</strong></div>
+                    <div class="row-between small" style="margin-top:6px">
+                        <span class="faint">Tình trạng</span>
+                        @if ($shipment->is_return)
+                            <span class="badge badge-muted">Không thu, hàng chuyển hoàn</span>
+                        @elseif ($shipment->codRemittance)
+                            <span class="badge badge-success">Đã nộp về bưu cục {{ $shipment->codRemittance->created_at->format('d/m') }}</span>
+                        @elseif ($shipment->cod_collected_at)
+                            <span class="badge badge-warning">Bưu tá đã thu {{ $shipment->cod_collected_at->format('H:i d/m') }}</span>
+                        @else
+                            <span class="badge badge-muted">Chưa thu</span>
+                        @endif
+                    </div>
+                </div>
             @endif
         </div>
 

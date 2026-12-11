@@ -61,6 +61,9 @@ class PostmanService
                 'status' => $final,
                 'delivered_at' => now(),
                 'current_office_id' => null,
+                // Tiền thu hộ nằm trong tay bưu tá cho tới khi nộp về bưu cục.
+                'cod_collected_at' => $shipment->codToCollect() > 0 ? now() : null,
+                'cod_collected_by' => $shipment->codToCollect() > 0 ? $postman->id : null,
             ]);
             $task->update(['result' => 'done', 'completed_at' => now()]);
 

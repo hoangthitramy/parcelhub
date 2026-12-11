@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TaskType;
+use App\Models\Shipment;
 use App\Models\Task;
 use App\Services\PostmanService;
 use Illuminate\Http\RedirectResponse;
@@ -36,6 +37,7 @@ class PostmanController extends Controller
             'deliveries' => $tasks->get(TaskType::Delivery->value, collect()),
             'done' => $done,
             'reasons' => PostmanService::FAILURE_REASONS,
+            'held' => Shipment::codHeld()->where('cod_collected_by', $request->user()->id)->orderBy('cod_collected_at')->get(),
         ]);
     }
 
